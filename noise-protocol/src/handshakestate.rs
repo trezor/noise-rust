@@ -2,7 +2,7 @@ use crate::cipherstate::CipherState;
 use crate::handshakepattern::{HandshakePattern, Token};
 use crate::symmetricstate::SymmetricState;
 use crate::traits::{Cipher, Hash, U8Array, DH};
-use core::fmt::{Display, Error as FmtError, Formatter, Write};
+use core::fmt::{Display, Error as FmtError, Formatter};
 use heapless::String;
 
 #[cfg(feature = "use_alloc")]
@@ -51,15 +51,12 @@ where
     /// Get protocol name, e.g. Noise_IK_25519_ChaChaPoly_BLAKE2s.
     fn get_name(pattern_name: &str) -> String<256> {
         let mut ret = String::new();
-        write!(
-            &mut ret,
-            "Noise_{}_{}_{}_{}",
-            pattern_name,
-            D::name(),
-            C::name(),
-            H::name()
-        )
-        .unwrap();
+        ret.push_str("Noise_").unwrap();
+        ret.push_str(pattern_name).unwrap();
+        for s in [D::name(), C::name(), H::name()] {
+            ret.push('_').unwrap();
+            ret.push_str(s).unwrap();
+        }
         ret
     }
 
